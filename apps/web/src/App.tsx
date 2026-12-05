@@ -1,0 +1,15 @@
+﻿import { useState,useEffect } from 'react';
+import { webCopy as c,roleLabels,authCopy } from '@campuslife/shared';
+import { AuthProvider,useAuth } from './auth';
+import { Account } from './Account';
+import { Icon,Select } from './ui';
+import { Workspace } from './Workspace';
+import type { PageName } from './types';
+import './App.css';
+function Shell(){const{client,state}=useAuth();const[page,setPage]=useState<PageName>('overview');const[theme,setTheme]=useState(()=>{try{const value=localStorage.getItem('campuslife-theme');return ['light','dark'].includes(value??'')?value!:'system';}catch{return 'system';}});
+useEffect(()=>{try{localStorage.setItem('campuslife-theme',theme);}catch{/* Appearance still works when browser storage is unavailable. */}const media=matchMedia('(prefers-color-scheme: dark)');const apply=()=>{document.documentElement.dataset.theme=theme==='system'?(media.matches?'dark':'light'):theme;};apply();media.addEventListener('change',apply);return()=>media.removeEventListener('change',apply);},[theme]);
+if(!client?.canDisplayWebWorkspace())return <main className="welcome"><div><p className="eyebrow">Gathering together in life</p><h1>CampusLife</h1><p>{c.intro}</p><p className="muted">{c.demo}</p></div><Account/></main>;
+const role=state.grant!.role,campus=state.selectedCampusId??'';const pages:PageName[]=['overview','students','meetings','records','stickers',...(campus?['imports','reports'] as PageName[]:[]),...(role==='super_admin'?['serving','review','campuses','audit'] as PageName[]:[]),'settings'];
+const visiblePage=pages.includes(page)?page:'overview';
+return <div className="shell"><aside><a className="brand" href="#overview" onClick={()=>setPage('overview')}>CampusLife<span>Gathering together in life</span></a><nav aria-label="Administration">{pages.map(p=><button key={p} className={visiblePage===p?'nav active':'nav'} onClick={()=>setPage(p)}><Icon name={p}/>{c[p]}</button>)}</nav><p className="small muted">{c.demo}</p></aside><div className="content"><header><Select label="Selected campus" value={campus} onChange={id=>client.selectCampus(id)}>{state.grant!.campuses.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</Select><span className="badge">{roleLabels[role]}</span><span role="status" className="small muted">{authCopy[state.status]}</span><button className="secondary" onClick={()=>{void client.verify().catch(()=>{});}}>{authCopy.refresh}</button><button className="secondary" onClick={()=>{void client.signOut();}}>{authCopy.signOut}</button></header><main><div className="page-heading"><p className="eyebrow">Campus workspace</p><h1>{c[visiblePage]}</h1></div>{visiblePage==='settings'?<section className="panel"><Select label={c.theme} value={theme} onChange={setTheme}>{(['system','light','dark'] as const).map(v=><option key={v} value={v}>{c[v]}</option>)}</Select><p>{c.offline}</p><p>{c.later}</p></section>:<Workspace key={`${state.grant!.userId}:${campus}`} campus={campus} page={visiblePage} go={setPage}/>}</main></div></div>;}
+export default function App(){return <AuthProvider><Shell/></AuthProvider>;}

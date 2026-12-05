@@ -1,0 +1,63 @@
+{
+  "name": "campuslife",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "firebase/functions"
+  ],
+  "engines": {
+    "node": ">=24.15.0 <25",
+    "npm": ">=11"
+  },
+  "scripts": {
+    "migrate:serving-ones": "node scripts/emulators.mjs migrate-roles",
+    "audit:enhancement": "node scripts/emulators.mjs audit",
+    "dev:web": "npm run dev --workspace=@campuslife/web --",
+    "dev:mobile": "npm run start --workspace=@campuslife/mobile --",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint:tooling && npm run lint --workspaces --if-present",
+    "build:web": "npm run build --workspace=@campuslife/web",
+    "test": "npm run test:tooling && npm run test --workspaces --if-present",
+    "build:functions": "npm run build --workspace=@campuslife/functions",
+    "emulators:start": "node scripts/emulators.mjs start",
+    "test:firebase": "node scripts/emulators.mjs test",
+    "seed:firebase": "node scripts/emulators.mjs seed",
+    "test:mobile:web": "npm run test:web --workspace=@campuslife/mobile",
+    "test:auth:web": "npm run test:auth:web --workspace=@campuslife/mobile",
+    "test:students:web": "npm run test:students:web --workspace=@campuslife/mobile",
+    "test:print:web": "npm run test:print:web --workspace=@campuslife/mobile",
+    "test:qr:web": "npm run test:qr:web --workspace=@campuslife/mobile",
+    "test:meetings:web": "npm run test:meetings:web --workspace=@campuslife/mobile",
+    "test:sync:web": "npm run test:sync:web --workspace=@campuslife/mobile",
+    "verify:performance": "npm run benchmark --workspace=@campuslife/attendance-client",
+    "test:runtime": "node --test scripts/tests/runtime.test.mjs",
+    "rebuild:firebase-native": "node scripts/rebuild-firebase-native.mjs",
+    "dev:mobile:lab": "node scripts/expo-go-lab.mjs",
+    "test:tooling": "node --test scripts/tests/*.test.mjs",
+    "lint:tooling": "oxlint scripts",
+    "emulators:export": "node scripts/emulators.mjs export"
+  },
+  "devDependencies": {
+    "firebase-tools": "15.38.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "overrides": {
+    "@firebase/app": "0.16.2",
+    "@firebase/app-compat": "0.5.18",
+    "@firebase/database": "1.1.5",
+    "@firebase/database-compat": "2.1.7",
+    "@grpc/grpc-js": "1.14.7",
+    "tar@<8.0.2": "8.0.2",
+    "minimatch@>=7 <11.0.8": "11.0.8",
+    "uuid@>=7 <11.1.1": "11.1.1",
+    "@google-cloud/pubsub": "6.4.1",
+    "glob@>=9 <14.0.6": "14.0.6",
+    "@expo/fingerprint": {
+      "minimatch": "11.0.8"
+    },
+    "re2": "1.27.2"
+  }
+}

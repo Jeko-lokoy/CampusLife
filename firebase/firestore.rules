@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function validUser() {
+      let profile = get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data;
+      return request.auth != null && profile.active == true
+        && request.auth.token.role in ['super_admin', 'volunteer']
+        && request.auth.token.role == profile.role
+        && request.auth.token.authorizationVersion == profile.authorizationVersion;
+    }
+    function validDevice() {
+      let id = request.auth.token.deviceId;
+      let device = get(/databases/$(database)/documents/devices/$(id)).data;
+      return id is string && device.ownerUid == request.auth.uid
+        && device.revokedAt == null && device.authorizationExpiresAt > request.time;
+    }
+    function authorized() { return request.auth != null && validUser() && validDevice(); }
+    function administrator() { return authorized() && request.auth.token.role == 'super_admin'; }
+    function campusAccess(campusId) {
+      return authorized() && get(/databases/$(database)/documents/campuses/$(campusId)).data.active == true
+        && (request.auth.token.role == 'super_admin'
+        || get(/databases/$(database)/documents/profiles/$(request.auth.uid)/campuses/$(campusId)).data.active == true);
+    }
+    function bounded() { return request.query.limit != null && request.query.limit <= 100; }
+
+    match /profiles/{uid} {
+      allow get: if authorized() && (uid == request.auth.uid || administrator());
+      allow list: if administrator() && bounded();
+      match /campuses/{campusId} {
+        allow get: if authorized() && (uid == request.auth.uid || administrator());
+        allow list: if authorized() && (uid == request.auth.uid || administrator()) && bounded();
+      }
+    }
+    match /devices/{id} {
+      allow get: if authorized() && (id == request.auth.token.deviceId || administrator());
+      allow list: if administrator() && bounded();
+    }
+    match /campuses/{campusId} {
+      allow get: if administrator() || campusAccess(campusId);
+      // Assigned serving ones enumerate their assignment docs, then get campuses by ID.
+      allow list: if administrator() && bounded();
+      match /students/{studentId} {
+        allow get: if campusAccess(campusId);
+        allow list: if campusAccess(campusId) && bounded();
+        match /classification_history/{eventId} {
+          allow get: if campusAccess(campusId);
+          allow list: if campusAccess(campusId) && bounded();
+        }
+      }
+      match /meetings/{meetingId} {
+        allow get: if campusAccess(campusId);
+        allow list: if campusAccess(campusId) && bounded();
+        match /attendance/{studentId} {
+          allow get: if campusAccess(campusId);
+          allow list: if campusAccess(campusId) && bounded();
+        }
+      }
+      match /meeting_slots/{date} {
+        allow get: if campusAccess(campusId);
+        allow list: if campusAccess(campusId) && bounded();
+      }
+      match /meeting_summaries/{meetingId} {
+        allow get: if campusAccess(campusId);
+        allow list: if campusAccess(campusId) && bounded();
+      }
+      match /sync_changes/{changeId} {
+        allow get: if campusAccess(campusId);
+        allow list: if campusAccess(campusId) && bounded();
+      }
+      match /audit_logs/{eventId} {
+        allow get: if administrator();
+        allow list: if administrator() && bounded();
+      }
+    }
+    // No direct client canonical writes, token registry/receipt/metadata access,
+    // recursive grants or public reads. Admin Functions must enforce their own policy.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

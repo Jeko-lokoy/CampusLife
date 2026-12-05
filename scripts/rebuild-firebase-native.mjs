@@ -1,0 +1,13 @@
+import {spawnSync} from 'node:child_process';
+import {existsSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+import {assertDevelopmentRuntime} from './development-runtime.mjs';
+assertDevelopmentRuntime();
+const root=fileURLToPath(new URL('../',import.meta.url)),runtime=path.join(root,'.tools/node'),node=path.join(runtime,'node.exe'),npm=path.join(runtime,'node_modules/npm/bin/npm-cli.js');
+if(!existsSync(node)||!existsSync(npm))throw new Error('Set up the separate Firebase Node 22 runtime first: scripts/setup-firebase-runtime.ps1.');
+const version=spawnSync(node,['--version'],{encoding:'utf8'}).stdout?.trim();
+if(!version?.startsWith('v22.')||Number(version.split('.')[1])<23)throw new Error('Firebase native rebuild requires Node 22.23 or newer within Node 22.');
+const env={...process.env};delete env.DEBUG;const key=Object.keys(env).find(k=>k.toLowerCase()==='path')??'PATH';env[key]=runtime+path.delimiter+env[key];
+const result=spawnSync(node,[npm,'rebuild','re2','--foreground-scripts'],{cwd:root,env,stdio:'inherit'});if(result.status!==0)process.exit(result.status??1);
+const verify=spawnSync(node,['-e',"if(!require('superstatic/lib/utils/patterns').re2Available())process.exit(1);console.log('Firebase native RE2 verified on '+process.version)"],{cwd:root,env,stdio:'inherit'});process.exit(verify.status??1);

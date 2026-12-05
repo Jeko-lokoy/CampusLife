@@ -1,0 +1,93 @@
+{
+  "functions": [
+    {
+      "source": "firebase/functions",
+      "codebase": "campuslife",
+      "runtime": "nodejs22",
+      "ignore": [
+        "node_modules",
+        "tests",
+        "*.log",
+        ".env*",
+        "scripts/seed.ts",
+        "scripts/enhancement-audit.ts",
+        "scripts/migrate-serving-ones.ts"
+      ],
+      "predeploy": [
+        "node scripts/block-deploy.mjs"
+      ]
+    }
+  ],
+  "firestore": {
+    "rules": "firebase/firestore.rules",
+    "indexes": "firebase/firestore.indexes.json"
+  },
+  "hosting": {
+    "public": "apps/web/dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "headers": [
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "DENY"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(), microphone=(), geolocation=()"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          }
+        ],
+        "regex": ".*"
+      }
+    ],
+    "predeploy": [
+      "node scripts/block-deploy.mjs"
+    ]
+  },
+  "emulators": {
+    "auth": {
+      "host": "127.0.0.1",
+      "port": 9099
+    },
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8080
+    },
+    "functions": {
+      "host": "127.0.0.1",
+      "port": 5001
+    },
+    "hosting": {
+      "host": "127.0.0.1",
+      "port": 5000
+    },
+    "ui": {
+      "host": "127.0.0.1",
+      "port": 4000,
+      "enabled": true
+    },
+    "singleProjectMode": true
+  }
+}

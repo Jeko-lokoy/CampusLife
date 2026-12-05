@@ -1,0 +1,35 @@
+node_modules/
+dist/
+.expo/
+web-build/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+android/
+ios/
+.DS_Store
+*.tsbuildinfo
+*.db
+*.db-shm
+*.db-wal
+exports/
+.template-backups/
+dist-web-check/
+.firebase/
+.firebase-emulator-data/
+*-debug.log*
+# Local Admin credentials must never enter Git.
+*service-account*.json
+*serviceAccount*.json
+.tools/
+firebase/functions/lib/
+.artifacts/
+test-results/
+playwright-report/
+
+output/pdf/
+
+# Phase 14 native bundle verification output
+apps/mobile/dist-phase14-check/

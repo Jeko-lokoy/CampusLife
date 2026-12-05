@@ -1,0 +1,23 @@
+import {test,expect} from '@playwright/test';
+import {authCopy,meetingCopy,mobileDesignCopy as c,toManilaMeetingDate} from '@campuslife/shared';
+import {randomUUID} from 'node:crypto';
+import {mkdir} from 'node:fs/promises';
+test('action popup is dismissible without blocking inputs; Scan chooses a meeting in one step',async({page})=>{
+  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+  const today=toManilaMeetingDate(new Date().toISOString());const title='Synthetic Scan UX Meeting';
+  const rows=[{id:randomUUID(),campusId:'10000000-0000-4000-8000-000000000001',title,meetingDate:today,status:'open',createdBy:randomUUID(),version:1,createdAt:'2026-01-01T00:00:00.000Z',updatedAt:'2026-01-01T00:00:00.000Z'}];
+  await page.route('**/listMeetingsCall',route=>route.fulfill({json:{result:{meetings:rows,next:null}}}));
+  await page.goto('/account');await expect(page.getByTestId('mobile-ui-ready')).toBeVisible();
+  await page.getByLabel(authCopy.email,{exact:true}).fill('demo-serving-one@example.invalid');await page.getByLabel(authCopy.password,{exact:true}).fill('incorrect-password');
+  await page.getByRole('button',{name:authCopy.signIn,exact:true}).click();const popup=page.getByTestId('action-popup');await expect(popup).toContainText(authCopy.failure);
+  await page.getByLabel(authCopy.password,{exact:true}).fill('LocalDemoOnly-2026!');await expect(page.getByLabel(authCopy.password,{exact:true})).toHaveValue('LocalDemoOnly-2026!');
+  await mkdir('../../.artifacts/feedback-ux',{recursive:true});await page.screenshot({path:'../../.artifacts/feedback-ux/action-popup.png'});
+  await page.getByRole('button',{name:c.dismissMessage,exact:true}).click();await expect(popup).toHaveCount(0);
+  await page.getByRole('button',{name:authCopy.signIn,exact:true}).click();await expect(page.getByRole('heading',{name:authCopy.online,exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Back',exact:true}).click();await page.getByRole('tab',{name:'Scan',exact:true}).click();
+  await page.getByRole('button',{name:c.chooseForScan,exact:true}).click();await expect(page).toHaveURL(/meetings\?pick=scan/u);
+  await expect(page.getByRole('tab',{name:c.active,exact:true})).toHaveAttribute('aria-selected','true');await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
+  await page.getByRole('button',{name:c.scan,exact:true}).click();await expect(page).toHaveURL(/\/scan$/u);await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
+  await page.getByRole('button',{name:c.changeMeeting,exact:true}).click();await expect(page.getByText(meetingCopy.selected,{exact:true})).toBeVisible();
+  expect(errors).toEqual([]);
+});

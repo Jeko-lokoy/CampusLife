@@ -1,0 +1,3 @@
+import { meetingDateSchema } from '@campuslife/shared';
+export function manilaInstant(date:string,time:string){meetingDateSchema.parse(date);const match=/^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.(\d{1,3}))?)?$/u.exec(time);if(!match)throw Error('Invalid Manila time');return new Date(`${date}T${match[1]}:${match[2]}:${match[3]??'00'}.${(match[4]??'0').padEnd(3,'0')}+08:00`).toISOString();}
+export function manilaDisplay(value:string){return new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(value));}

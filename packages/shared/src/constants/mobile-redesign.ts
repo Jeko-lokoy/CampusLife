@@ -1,0 +1,25 @@
+/** Mobile presentation copy; no backend or attendance policy changes. */
+export const mobileDesignCopy = {
+  dismissMessage: 'Dismiss message', chooseForScan: 'Choose a meeting to scan attendance', chooseForScanHint: 'Open a meeting and tap Scan Attendance. Your selection is remembered on this device.', changeMeeting: 'Change meeting', offlinePreparation: 'Offline preparation', scannerIntro: 'Choose a meeting, then scan student QR codes.', downloadHint: 'Prepare student QR records here before scanning without internet.', localRecords: 'Student QR records on this device',
+
+  localNote: 'Local, provisional attendance', manage: 'Manage your Campus Meeting attendance.', overview: 'Attendance Overview', deviceDetails: 'Device and sync details', scheduleShort: 'Schedule not set', meetingsTitle: 'Meetings', meetingsIntro: 'Create and manage Campus Meetings.', createMeeting: 'Create New Meeting', meetingTools: 'Meeting tools', hideMeetingTools: 'Hide meeting tools', allMeetings: 'All loaded meetings', subtitle: 'Attendance System', settings: 'Settings', account: 'Open account',
+  morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening',
+  welcome: 'Gather together. Care for every one.', campus: 'Selected campus', chooseCampus: 'Choose campus',
+  registered: 'Registered Students', present: 'Present Today', unavailable: 'Not available',
+  registeredHint: 'Campus registration total is not exposed by the current service.',
+  todayHint: 'Local selected-meeting records for today only; not a combined device total.',
+  selectedMeeting: 'Selected meeting', localAttendance: 'Attendance on this device',
+  progressUnavailable: 'Percentage unavailable: complete campus registration total is not available.',
+  quickActions: 'Quick actions', add: 'Add Student', newMeeting: 'New Meeting', scan: 'Scan Attendance',
+  sync: 'Synchronization', syncing: 'Syncing', pending: 'Pending synchronization',
+  online: 'Online session', offline: 'Offline session', checking: 'Checking session', signedOut: 'Sign in to synchronize',
+  sessionHint: 'Session state is the last authorization result, not a live internet connection test.',
+  timeIn: 'Time In', timeOutUnavailable: 'Time Out is not supported. Attendance is Present only.',
+  torch: 'Flashlight', switchCamera: 'Switch camera', scanInstruction: 'Place a CampusLife QR code inside the frame.',
+  saved: 'Time In saved on this device', upcoming: 'Upcoming', active: 'Active', past: 'Past', all: 'All',
+  loadedMeetings: 'Filters apply to loaded meetings. Load more to see earlier records.',
+  scheduleUnavailable: 'Start/end schedule is not configured in this build.',
+  meetingStatsUnavailable: 'Attendance totals are available for the selected meeting on Home.',
+  noMatches: 'No loaded meetings match this view.', noStudents: 'No students to show. Search or adjust your filters.',
+  newOnes: 'New Ones', returningOnes: 'Returning Ones',
+} as const;

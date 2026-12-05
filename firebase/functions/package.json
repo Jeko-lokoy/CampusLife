@@ -1,0 +1,35 @@
+{
+  "name": "@campuslife/functions",
+  "version": "0.1.0",
+  "private": true,
+  "main": "lib/index.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src scripts tests",
+    "test": "tsx --test tests/config.test.ts",
+    "test:emulator": "tsx --test --test-concurrency=1 tests/emulator.test.ts",
+    "seed": "tsx scripts/seed.ts"
+  },
+  "dependencies": {
+    "@campuslife/shared": "*",
+    "firebase-admin": "14.5.1",
+    "firebase-functions": "7.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "5.0.2",
+    "@types/node": "^24.19.4",
+    "esbuild": "0.28.2",
+    "firebase": "12.19.0",
+    "oxlint": "^1.94.0",
+    "tsx": "4.23.15",
+    "typescript": "~6.0.3",
+    "@campuslife/auth-client": "*",
+    "@campuslife/student-client": "*",
+    "@campuslife/meeting-client": "*",
+    "@campuslife/attendance-client": "*",
+    "@campuslife/sync-client": "*"
+  },
+  "type": "module"
+}

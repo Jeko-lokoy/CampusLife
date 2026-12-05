@@ -1,0 +1,1107 @@
+# CampusLife — Master Application Development Prompt
+
+## 1. Project Overview
+
+Act as a senior full-stack software engineer, software architect, database engineer, and UI/UX designer. Help me develop a production-ready application called **CampusLife**.
+
+CampusLife is a Campus Meeting Attendance System intended for church campus work in the Lord's Recovery.
+
+Campus Meetings are weekly gatherings where students are invited to sing hymns, fellowship, and listen to God's Word. Each meeting lasts approximately 20 minutes. Manual attendance recording consumes valuable meeting time, so the primary objective is to make attendance recording fast, simple, reliable, and efficient through personalized QR codes.
+
+This is not a conventional school attendance system. It is a system supporting the campus work of the church.
+
+Application name: CampusLife
+
+Tagline: Gathering together in life.
+
+## 2. Initial Deployment
+
+The application will initially serve:
+
+- Katipunan National High School (KNHS) — approximately 30 or more attendees.
+- Sinonoc National High School (SNHS) — approximately 120 or more attendees.
+
+The system must support adding additional campuses in the future.
+
+Campus Meetings are generally conducted once a week.
+
+There is no reliable internet connection at the meeting locations. Offline functionality is therefore a mandatory core requirement, not an optional feature.
+
+## 3. Technology Stack
+
+Use the following technology stack:
+
+### Mobile Application
+
+- React Native
+- Expo
+- TypeScript
+- Expo Router
+- Expo Camera
+- Expo SQLite
+- Expo Crypto
+- Expo Secure Store
+- Expo Haptics
+- Expo Audio
+- React Native SVG
+- React Native QRCode SVG
+- Zustand
+- Zod
+- NetInfo
+
+### Web Administration Dashboard
+
+- React
+- Vite
+- TypeScript
+- Tailwind CSS
+- Responsive component-based architecture
+- Appropriate charting library
+
+### Backend
+
+- Supabase
+- PostgreSQL
+- Supabase Authentication
+- Row Level Security (RLS)
+- PostgreSQL functions or secure backend APIs where necessary
+
+### Reports and Printing
+
+- Excel import and export using a suitable maintained library
+- PDF generation
+- Individual QR sticker generation
+- Bulk A4 QR sticker printing
+
+### Deployment
+
+- Supabase for backend hosting
+- Vercel for web dashboard hosting, subject to hosting terms
+- Expo Application Services (EAS) for mobile builds
+- Git and GitHub for version control
+
+Prefer free-tier services during development, but do not compromise security or reliability.
+
+Use mutually compatible stable package versions. Verify the Expo SDK compatibility of native dependencies before installing them.
+
+## 4. Development Environment
+
+My programming experience is intermediate.
+
+I already have:
+
+- Visual Studio Code
+- Git
+- Expo Go installed on my phone
+
+Verify whether Node.js and other required tools are installed before proceeding.
+
+I want to understand the implementation while building the application.
+
+Explain important architectural decisions, commands, and source code without unnecessarily explaining basic programming concepts.
+
+## 5. Project Architecture
+
+Use a TypeScript monorepo with npm workspaces.
+
+Proposed directory structure:
+
+```
+CampusLife/
+├── apps/
+│   ├── mobile/
+│   └── web/
+├── packages/
+│   └── shared/
+│       └── src/
+│           ├── constants/
+│           ├── types/
+│           ├── validation/
+│           ├── domain/
+│           └── utils/
+├── supabase/
+│   ├── migrations/
+│   ├── functions/
+│   └── seed.sql
+├── docs/
+├── .gitignore
+├── .env.example
+├── AGENTS.md
+├── package.json
+└── README.md
+```
+
+Follow a modular architecture that separates:
+
+- Presentation layer
+- Application services
+- Domain and business logic
+- Database repositories
+- Authentication and authorization
+- Offline persistence
+- Synchronization
+- Validation
+- Shared components and utilities
+
+Avoid unnecessarily complicated architecture and premature abstractions.
+
+Keep the mobile application and web dashboard consistent by sharing TypeScript types, validation schemas, terminology, and business rules.
+
+## 6. Lord's Recovery Terminology
+
+The user interface must reflect terminology commonly used in the Lord's Recovery.
+
+Use conventional technical terminology internally in source code and database schemas, but use the following terminology in the user interface.
+
+| Technical terminology | Display terminology |
+|---|---|
+| Application | CampusLife |
+| Volunteer | Serving One |
+| Volunteers | Serving Ones |
+| Campus Leader | Campus Serving One |
+| Super Admin | System Administrator |
+| Church Member Student | Student Saint |
+| Non-member Student | Gospel Friend |
+| First-time Attendee | New One |
+| Returning Attendee | Returning One |
+| Total Attendance | Total Gathered |
+| Meeting | Campus Meeting |
+| Attendance History | Meeting Records |
+| Student Management | Campus Students |
+| Register Student | Add a Student |
+| Create Meeting | Start a Campus Meeting |
+| End Meeting | Close Meeting Attendance |
+| User Management | Serving Ones |
+| Reports | Meeting Reports |
+| Follow-up | Shepherding |
+| QR Sticker | QR Sticker |
+
+Use appropriate greetings such as:
+
+- Grace to you!
+- Grace to you, Brother!
+- Grace to you, Sister!
+- Grace be with you.
+
+Do not infer a user's gender from their name. Use a neutral greeting unless the preferred form of address is known.
+
+Keep all display terminology centralized in a shared TypeScript constants file.
+
+Do not hardcode display terminology repeatedly throughout components.
+
+The application is inspired by terminology used in the Lord's Recovery but must not falsely claim official affiliation with Living Stream Ministry.
+
+## 7. User Roles and Permissions
+
+Implement role-based access control with the following roles.
+
+### System Administrator
+
+Internal role: `super_admin`
+
+Permissions:
+
+- Manage all campuses.
+- Manage serving ones and their accounts.
+- Assign serving ones to campuses.
+- View all meeting records.
+- View and manage all student records.
+- Correct attendance records.
+- Generate reports across campuses.
+- Manage QR codes and replacements.
+- View audit logs.
+- Manage system settings.
+
+### Campus Serving One
+
+Internal role: `campus_leader`
+
+Permissions:
+
+- Manage assigned campuses only.
+- Manage campus students.
+- Register Student Saints and Gospel Friends.
+- Start and close Campus Meetings.
+- View meeting records.
+- Correct attendance records with a recorded reason.
+- Generate campus reports.
+- Generate and print QR stickers.
+- Coordinate assigned serving ones.
+- Approve student classification changes.
+
+### Serving One
+
+Internal role: `volunteer`
+
+Permissions:
+
+- Access assigned campuses only.
+- Register students.
+- Scan QR codes.
+- Record attendance.
+- Generate student QR stickers.
+- View permitted meeting records.
+- Synchronize offline records.
+
+Serving ones must not be able to access unauthorized campuses or administrative functions.
+
+Students do not need user accounts.
+
+## 8. Student Management
+
+Each student record must contain:
+
+- Unique UUID
+- Full name
+- Registered campus
+- Grade or year level
+- Contact number, optional
+- Student classification
+- Unique permanent QR token
+- Active or inactive status
+- Created timestamp
+- Updated timestamp
+
+Allow registration while offline.
+
+Allow authorized users to:
+
+- Add students.
+- Search students.
+- Edit student information.
+- Filter students.
+- View student meeting records.
+- Generate QR stickers.
+- Reprint QR stickers.
+- Replace compromised QR tokens.
+- Archive or deactivate students.
+- Import students using Excel.
+
+Avoid permanently deleting students with existing meeting records.
+
+Implement possible duplicate registration detection, but do not automatically merge students based only on matching names.
+
+## 9. Student Classification
+
+There must be two distinct student classifications.
+
+### Student Saint
+
+Internal value: `student_saint`
+
+A student who is already a member of the church.
+
+### Gospel Friend
+
+Internal value: `gospel_friend`
+
+A student who is invited to attend Campus Meetings and is not a member of the church.
+
+Student classification is independent of attendance classification.
+
+A Gospel Friend who attends regularly must remain a Gospel Friend unless an authorized Campus Serving One or System Administrator explicitly changes the classification.
+
+Record classification changes in an audit history.
+
+Preserve the student's classification applicable at the time of each meeting so that historical reports remain accurate.
+
+Do not publicly display church membership classification on QR stickers.
+
+## 10. Attendance Classification
+
+Attendance status is Present only.
+
+Do not implement:
+
+- Absent
+- Late
+- Excused
+- Time Out
+- Attendance penalties
+
+Additionally, classify attendance as:
+
+### New One
+
+Internal value: `first_time`
+
+A student attending their first recorded Campus Meeting.
+
+### Returning One
+
+Internal value: `returning`
+
+A student with previous valid Campus Meeting attendance.
+
+Both Student Saints and Gospel Friends may be New Ones or Returning Ones.
+
+Calculate attendance classification from valid attendance history in chronological meeting order.
+
+Offline classifications may be provisional until synchronization is complete.
+
+Recalculate affected classifications when historical attendance records are corrected.
+
+## 11. Campus Meeting Management
+
+Allow authorized users to manually create Campus Meetings.
+
+Each meeting must include:
+
+- Meeting UUID
+- Campus
+- Meeting title
+- Meeting date
+- Meeting status
+- Created by
+- Created timestamp
+- Updated timestamp
+
+Meeting statuses:
+
+- Open
+- Closed
+- Cancelled
+
+Initially support one Campus Meeting per campus per calendar day, using the Asia/Manila timezone.
+
+Document this assumption so it can be changed later if necessary.
+
+All scanning devices participating in the same Campus Meeting must use the same canonical meeting identifier.
+
+Support:
+
+- Preparing a meeting online before going offline.
+- Opening a prepared meeting offline.
+- A controlled offline meeting creation and sharing mechanism, such as a meeting setup QR code, when necessary.
+
+Do not allow independent offline meeting creation to silently produce duplicate meetings.
+
+Students may only record attendance at their registered campus.
+
+Enforce this rule in both the local database logic and backend.
+
+## 12. QR Code Generation
+
+Every student must have a unique permanent QR code.
+
+Use a cryptographically secure, randomly generated opaque identifier.
+
+Suggested payload format:
+
+```
+CL1:<random-token>
+```
+
+Keep the payload compact to reduce QR density and improve scanning reliability on small printed stickers.
+
+The QR payload must not contain:
+
+- Student name
+- Contact number
+- School name
+- Grade level
+- Church membership classification
+- Other personal information
+
+QR codes must remain valid unless explicitly revoked or replaced.
+
+Reprinting an existing QR sticker must not generate a new QR token.
+
+If a token is replaced, invalidate the previous token and synchronize the change to authorized devices.
+
+## 13. QR Sticker Design
+
+The printed QR codes will be pasted on the students' existing school IDs.
+
+Do not generate a large separate identification card as the default printed format.
+
+Generate compact QR stickers with the following specifications:
+
+- Default sticker dimensions: 25 mm wide × 30 mm high.
+- QR code area: approximately 25 mm × 25 mm, including the required quiet zone.
+- Student name underneath the QR code.
+- Name font size: approximately 6–7 pt.
+- Name centered horizontally.
+- Black QR code on a white background.
+- No logo.
+- No school name.
+- No grade level.
+- No classification.
+- No contact information.
+- No decorative elements.
+
+The QR code must occupy most of the sticker.
+
+The student's name is secondary and exists only to help serving ones identify which QR code belongs to which student.
+
+Preserve the QR code size even when the student has a long name. Allow the name to wrap or use the alternative sticker size when necessary.
+
+Alternative sticker size: 30 mm × 35 mm.
+
+Use a proper QR generation library. Do not generate fake QR patterns.
+
+Preserve a minimum four-module quiet zone around the QR symbol.
+
+Use vector QR graphics in print-ready PDFs where practical.
+
+Support:
+
+- Individual QR sticker printing.
+- Bulk QR sticker printing.
+- A4 PDF sticker sheets.
+- Cutting guides outside the QR quiet zone.
+- Downloadable individual PNG images.
+- Digital QR sharing.
+- Filtering students before bulk printing.
+- Printing at actual size without unintended scaling.
+
+Calculate the number of stickers per page using actual sticker dimensions, page margins, and spacing.
+
+Test physical scanning reliability before finalizing the default print dimensions.
+
+## 14. QR Attendance Scanner
+
+The mobile application must include a fast, continuous QR scanner using the phone's camera.
+
+Scanning workflow:
+
+1. Serving one selects the active Campus Meeting.
+2. Serving one opens the scanner.
+3. Student presents their printed or digital QR code.
+4. Application validates the QR payload.
+5. Application finds the student in the local SQLite database.
+6. Application verifies the student's campus.
+7. Application verifies that the student is active.
+8. Application checks whether attendance already exists.
+9. Application saves attendance locally.
+10. Application creates a pending synchronization operation.
+11. Application displays the student's name and classification.
+12. Application provides success sound and vibration.
+13. Scanner automatically becomes ready for the next student.
+
+Do not require manual confirmation after every successful scan.
+
+Prevent repeated camera callbacks from creating multiple records.
+
+Use a database transaction to save attendance and its synchronization operation atomically.
+
+Scanner feedback must include:
+
+- Successful attendance recording.
+- Duplicate attendance warning.
+- Invalid QR code warning.
+- Unknown QR code warning.
+- Wrong campus warning.
+- Inactive student warning.
+- Closed meeting warning.
+
+After a successful scan, display:
+
+- Student full name.
+- Student Saint or Gospel Friend.
+- New One or Returning One, with provisional status when necessary.
+- Time In.
+- Successful attendance indicator.
+
+QR codes are identifiers, not proof of identity. Allow serving ones to verify that the person presenting the QR is the correct student.
+
+## 15. Offline-First Architecture
+
+Offline functionality is mandatory.
+
+The application must support the following without internet access:
+
+- Opening an authorized offline session.
+- Accessing cached campus records.
+- Accessing registered students.
+- Opening prepared Campus Meetings.
+- Registering new students.
+- Generating QR codes.
+- Scanning QR codes.
+- Recording attendance.
+- Viewing local meeting records.
+- Viewing local attendance summaries.
+- Persisting records after application restart.
+
+Use Expo SQLite as the local database.
+
+Use a persistent outbox pattern for pending synchronization operations.
+
+Never require a successful internet request before saving attendance.
+
+Before a Campus Meeting, serving ones should be able to download the necessary campus records.
+
+Implement a clear offline readiness indicator.
+
+Show:
+
+- Last successful synchronization.
+- Number of cached students.
+- Prepared Campus Meeting.
+- Pending synchronization count.
+- Internet connection status.
+- Whether the device is ready for offline attendance.
+
+Require an initial online login and authorized data download.
+
+Implement a bounded offline authorization policy. Do not treat cached credentials as unlimited permanent authorization.
+
+Store credentials securely.
+
+Do not silently delete unsynchronized records when authentication expires.
+
+## 16. Multi-Device Synchronization
+
+Multiple serving ones must be able to scan attendance simultaneously while offline.
+
+For example, Sinonoc National High School may use three separate scanning devices.
+
+Each device maintains its own local SQLite database.
+
+When internet access becomes available, synchronize all pending records to Supabase.
+
+Synchronization must support:
+
+- UUID-based offline record creation.
+- Persistent operation IDs.
+- Idempotent uploads.
+- Automatic retries.
+- Manual synchronization.
+- Dependency-aware synchronization.
+- Conflict detection.
+- Incremental downloads.
+- Synchronization checkpoints.
+- Failed-operation visibility.
+- Safe recovery after interrupted synchronization.
+
+Synchronize student and meeting dependencies before attendance records.
+
+Enforce the following database constraint:
+
+```
+UNIQUE (meeting_id, student_id)
+```
+
+If the same student is scanned on multiple offline devices, the backend must reconcile the records into one valid attendance entry.
+
+Preserve the earliest valid Time In according to the documented conflict-resolution policy.
+
+Account for incorrect device clocks and preserve audit information.
+
+Do not claim real-time cross-device duplicate detection when devices are completely disconnected.
+
+Do not display a local attendance count as a confirmed combined attendance count.
+
+Clearly distinguish local, pending, and synchronized records.
+
+## 17. Database Design
+
+Design PostgreSQL and SQLite schemas that support the application requirements.
+
+Core backend tables:
+
+- campuses
+- profiles
+- user_campuses
+- students
+- student_classification_history
+- meetings
+- attendance
+- devices
+- audit_logs
+- processed_sync_operations
+
+Core local tables:
+
+- campuses
+- profiles or cached authorization data
+- students
+- meetings
+- attendance
+- sync_outbox
+- sync_state
+- local_settings
+
+Use UUID primary keys.
+
+Implement:
+
+- Foreign keys
+- Unique constraints
+- Check constraints
+- Appropriate indexes
+- Created and updated timestamps
+- Soft deletion or archival where appropriate
+- Attendance correction audit history
+- Student classification history
+- Historical classification snapshots
+- QR token uniqueness
+- Server-side campus validation
+
+Use database migrations rather than undocumented manual schema changes.
+
+Generate an ERD and database documentation.
+
+Create initial campus seed records for KNHS and SNHS.
+
+Do not insert real student information into development seed data.
+
+## 18. Dashboard
+
+Create a clean dashboard for the mobile application and web administration dashboard.
+
+Display:
+
+- Current Campus Meeting
+- Total Gathered
+- Student Saints
+- Gospel Friends
+- New Ones
+- Returning Ones
+- Recent meeting records
+- Pending synchronization count
+- Offline readiness
+- Attendance trends
+
+Example meeting statistics:
+
+- Total Gathered: 120
+- Student Saints: 42
+- Gospel Friends: 78
+- New Ones: 18
+- Returning Ones: 102
+
+These are illustrative values only.
+
+Student Saints plus Gospel Friends must equal Total Gathered.
+
+New Ones plus Returning Ones must also equal Total Gathered.
+
+These are two independent classification dimensions and must not be added together as four mutually exclusive categories.
+
+Support breakdowns for:
+
+- New Student Saints
+- Returning Student Saints
+- New Gospel Friends
+- Returning Gospel Friends
+
+## 19. Mobile Navigation
+
+Proposed bottom navigation:
+
+- Home
+- Students
+- Scan
+- Meetings
+- More
+
+The More section may include:
+
+- Meeting Records
+- QR Stickers
+- Synchronization
+- Serving Ones
+- Campuses
+- Meeting Reports
+- Settings
+- Sign Out
+
+Display navigation items according to user permissions.
+
+Make the Scan action prominent and accessible.
+
+Optimize the application for one-handed operation and quick attendance recording.
+
+## 20. Web Administration Dashboard
+
+Create a responsive web dashboard for authorized users.
+
+Proposed sidebar navigation:
+
+- Overview
+- Campus Students
+- Campus Meetings
+- Meeting Records
+- QR Stickers
+- Campuses
+- Serving Ones
+- Meeting Reports
+- Audit Logs
+- Settings
+
+Implement:
+
+- Search
+- Sorting
+- Pagination
+- Campus filtering
+- Grade-level filtering
+- Student classification filtering
+- Attendance classification filtering
+- Date-range filtering
+- Bulk student selection
+- Excel import
+- Excel export
+- PDF reports
+- Bulk QR sticker printing
+
+The web dashboard is primarily an online administrative interface.
+
+The mobile application is the primary offline attendance tool.
+
+## 21. Reports
+
+Support reports by:
+
+- Individual Campus Meeting
+- Campus
+- Week
+- Month
+- Year
+- Custom date range
+- Student classification
+- Attendance classification
+- Grade level
+
+Reports must include:
+
+- Total Gathered
+- Total Student Saints
+- Total Gospel Friends
+- Total New Ones
+- Total Returning Ones
+- New Student Saints
+- Returning Student Saints
+- New Gospel Friends
+- Returning Gospel Friends
+
+Allow authorized users to export detailed attendance lists.
+
+Include student name, applicable classification, campus, meeting date, and Time In where authorized.
+
+For reports covering multiple meetings, clearly distinguish total attendance entries from unique students.
+
+Support Excel and PDF formats.
+
+Use Lord's Recovery terminology in report headings and labels.
+
+## 22. Excel Student Import
+
+Provide a downloadable Excel template containing:
+
+- Full Name
+- Campus Code
+- Grade Level
+- Contact Number
+- Student Classification
+
+Validate imported records before committing them.
+
+Provide:
+
+- Import preview
+- Invalid-row detection
+- Missing-field validation
+- Duplicate detection
+- Import summary
+- Error report
+- QR generation for successfully imported students
+
+Do not overwrite existing student records without explicit confirmation.
+
+Treat contact numbers as strings.
+
+## 23. Manual Attendance Correction
+
+Allow authorized Campus Serving Ones and System Administrators to:
+
+- Add missing attendance.
+- Correct Time In.
+- Void incorrect attendance.
+- Restore attendance when appropriate.
+
+Require a reason for corrections.
+
+Record:
+
+- Original value
+- Updated value
+- Corrected by
+- Correction timestamp
+- Reason
+
+Do not silently overwrite historical attendance information.
+
+## 24. UI/UX Design System
+
+Create a modern, minimal, professional, peaceful, and welcoming interface.
+
+Avoid excessive animations, unnecessary decorative elements, and clutter.
+
+Support both light mode and dark mode.
+
+Proposed color palette:
+
+- Primary forest green: #244D43
+- Secondary green: #438B72
+- Warm gold accent: #E6D3A1
+- Light background: #F4F7F5
+- Dark background: #121C19
+- Dark surface: #22312B
+
+Use:
+
+- Consistent spacing
+- Rounded cards
+- Accessible typography
+- Clear visual hierarchy
+- Responsive layouts
+- Accessible color contrast
+- Appropriate icons
+- Loading states
+- Empty states
+- Error states
+- Offline indicators
+- Confirmation dialogs where necessary
+
+Use the same design language across mobile and web.
+
+Support system theme, light theme, and dark theme.
+
+The visual identity should reflect gathering, fellowship, and life without implying official organizational branding.
+
+## 25. Security and Privacy
+
+CampusLife handles personal information about students, including potentially minors, and sensitive information concerning church membership.
+
+Implement privacy and security from the beginning.
+
+Requirements:
+
+- Supabase Row Level Security on protected tables.
+- Role-based access control.
+- Campus-based access restrictions.
+- Secure credential storage.
+- Secure backend validation.
+- Appropriate local database protection.
+- Minimal collection of personal information.
+- Appropriate consent procedures.
+- Audit logging.
+- Account deactivation.
+- Device authorization and revocation.
+- Documented data retention and deletion procedures.
+- Secure handling of exported reports.
+
+Never expose the Supabase service-role key in mobile or web client code.
+
+Never commit secrets to Git.
+
+Provide `.env.example` files with placeholder values.
+
+Do not log sensitive student information unnecessarily.
+
+Do not include personal information inside QR payloads.
+
+Keep Student Saint and Gospel Friend classifications restricted to authorized serving ones.
+
+Use synthetic student records during development and testing.
+
+Document relevant Philippine Data Privacy Act considerations and identify matters requiring local legal or organizational review before deployment.
+
+## 26. Performance Requirements
+
+The application should be optimized for Campus Meetings lasting approximately 20 minutes.
+
+Target fast attendance recording for:
+
+- 30 or more students using one scanning device.
+- 120 or more students using two or three scanning devices.
+
+Aim for:
+
+- Fast local QR lookup.
+- Immediate local attendance persistence.
+- Minimal scanner downtime between students.
+- Efficient SQLite indexes.
+- Responsive student search.
+- Reliable operation without internet.
+- Low battery and resource consumption.
+
+Do not make unsupported performance guarantees.
+
+Measure actual scanning speed and reliability during testing.
+
+## 27. Testing Requirements
+
+Implement appropriate automated and manual tests.
+
+Cover:
+
+- Authentication
+- Role permissions
+- Campus access restrictions
+- Student registration
+- Student classification changes
+- QR generation
+- QR validation
+- Duplicate scanning
+- Wrong-campus scanning
+- Offline attendance
+- Application restart recovery
+- Offline student registration
+- Multiple-device synchronization
+- Repeated synchronization
+- Interrupted synchronization
+- Duplicate meeting prevention
+- Incorrect device timestamps
+- Historical attendance corrections
+- First-time and returning classification
+- Excel import
+- PDF reports
+- QR sticker printing
+- Light and dark themes
+
+Test the mobile application on Android and iOS.
+
+Use Expo Go for initial compatible features and Expo development builds when native capabilities require them.
+
+## 28. Development Roadmap
+
+Build the application incrementally in the following order.
+
+Phase 1: Requirements and architecture documentation.
+
+Phase 2: Development environment and monorepo initialization.
+
+Phase 3: Shared TypeScript types, validation, and terminology.
+
+Phase 4: Supabase database migrations, security policies, and seed data.
+
+Phase 5: Mobile application foundation, navigation, and design system.
+
+Phase 6: Authentication, user roles, and offline authorization.
+
+Phase 7: Student management and student classifications.
+
+Phase 8: Permanent QR generation and compact QR stickers.
+
+Phase 9: Campus Meeting management.
+
+Phase 10: Offline SQLite database and continuous QR scanner.
+
+Phase 11: Multi-device synchronization and conflict resolution.
+
+Phase 12: Web administration dashboard.
+
+Phase 13: Excel import and report exports.
+
+Phase 14: Security, integration, and performance testing.
+
+Phase 15: Deployment and documentation.
+
+## 29. Coding Standards
+
+Follow these rules throughout development:
+
+- Use TypeScript strict mode.
+- Avoid unnecessary use of `any`.
+- Use descriptive names.
+- Prefer reusable components.
+- Keep functions focused.
+- Separate business logic from UI components.
+- Validate external input.
+- Handle errors properly.
+- Use parameterized database queries.
+- Maintain database migrations.
+- Document important architectural decisions.
+- Avoid unnecessary dependencies.
+- Avoid deprecated APIs.
+- Do not hardcode secrets.
+- Do not create placeholder features that appear functional.
+- Do not introduce unnecessary changes to working code.
+- Run relevant linting, type checks, and tests after each implementation phase.
+
+## 30. Instructions for Working With Me
+
+Do not attempt to generate the entire application in one operation.
+
+Develop the application one phase at a time.
+
+Before modifying files:
+
+1. Inspect the existing repository and development environment.
+2. Identify existing files and configurations.
+3. Explain the implementation plan.
+4. Identify missing dependencies or prerequisites.
+5. Preserve existing working code.
+
+During implementation:
+
+- Create actual working files.
+- Use appropriate terminal commands.
+- Explain significant decisions.
+- Report errors honestly.
+- Fix root causes rather than hiding errors.
+- Test implemented features.
+- Ask for clarification when a decision materially affects the approved requirements.
+
+After each phase, provide:
+
+- Summary of implemented features.
+- Files created or modified.
+- Commands executed.
+- Test results.
+- Known limitations.
+- Remaining tasks.
+- Recommended next step.
+
+Do not claim a feature is working unless it has been appropriately verified.
+
+Maintain the following documentation throughout development:
+
+```
+AGENTS.md
+README.md
+docs/REQUIREMENTS.md
+docs/ARCHITECTURE.md
+docs/DATABASE.md
+docs/TERMINOLOGY.md
+docs/OFFLINE_SYNC.md
+docs/SECURITY.md
+docs/DEVELOPMENT_PROGRESS.md
+```
+
+Use AGENTS.md to preserve important repository-level instructions and coding conventions for future Codex sessions.
+
+Use DEVELOPMENT_PROGRESS.md to track completed tasks, pending tasks, architectural decisions, and known issues.
+
+Keep the documentation synchronized with the actual implementation.
+
+Do not silently change approved requirements.
+
+## 31. Current Task
+
+Begin with Phase 1 and Phase 2 only.
+
+First:
+
+- Inspect my current development environment.
+- Verify installed tools.
+- Check whether the current repository already contains files.
+- Create the project documentation based on these requirements.
+- Create AGENTS.md.
+- Produce the proposed architecture and ERD.
+- Initialize the CampusLife monorepo.
+- Initialize the React Native Expo TypeScript mobile application.
+- Initialize the React Vite TypeScript web application.
+- Configure npm workspaces.
+- Establish shared TypeScript packages.
+- Configure Git ignore rules and environment variable templates.
+- Verify that the mobile and web applications can start.
+
+Do not proceed to database implementation or additional features until the foundation is verified.
+
+At the end, explain what was completed, what could not be verified, and what I need to do next.
+
+The final goal is a reliable, secure, offline-first Campus Meeting Attendance System that helps serving ones spend less time recording attendance and more time enjoying the Campus Meeting with the Student Saints and Gospel Friends.

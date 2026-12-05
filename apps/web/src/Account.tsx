@@ -1,0 +1,7 @@
+import { useState,type FormEvent } from 'react';
+import { authCopy as c } from '@campuslife/shared';
+import { useAuth } from './auth';
+export function Account(){const {client,state}=useAuth();const[email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(false);
+async function login(event:FormEvent){event.preventDefault();if(!client)return;setBusy(true);setError(false);try{await client.signIn(email,password);}catch{setError(true);}finally{setPassword('');setBusy(false);}}
+return <section className="login-card" aria-labelledby="account-title"><p className="eyebrow">Serving together</p><h2 id="account-title">{c.title}</h2><p>{c.intro}</p><p role="status">{c[state.status]}</p>{!client&&<p>{c.configuration}</p>}{error&&<p role="alert" className="notice">{c.failure}</p>}
+<form onSubmit={event=>{void login(event);}}><label className="field"><span>{c.email}</span><input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)} disabled={busy}/></label><label className="field"><span>{c.password}</span><input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} disabled={busy}/></label><button disabled={!client||busy||state.status==='loading'||!email||!password}>{c.signIn}</button></form><p className="muted small">{c.browserNote}</p></section>;}
